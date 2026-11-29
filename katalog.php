@@ -141,7 +141,7 @@ if ($flash['sukses'] === '' && $session_flash_success !== '') {
 }
 
 $page_title = 'Pangkalan Pangan - Katalog Makanan';
-$extra_css = array('components.css?v=10', 'catalog.css?v=7');
+$extra_css = array('components.css?v=10', 'catalog.css?v=9');
 $extra_js = array('crud1_navbar.js?v=1', 'crud1_catalog.js?v=1');
 
 require_once 'includes/header.php';
@@ -257,7 +257,6 @@ require_once 'includes/navbar.php';
                         $item_pertama_id = (int) $item_pertama['id'];
                         $min_harga = (int) $prod['min_harga'];
                         $label_kategori = implode(', ', $prod['kategori_list']);
-                        $chunks = array_chunk($prod['items'], 3);
                         ?>
                         <div class="merchant-main-card">
                             <div class="merchant-header-block">
@@ -269,9 +268,9 @@ require_once 'includes/navbar.php';
                                         <h2 class="merchant-name-title"><?php echo escapeHtml($prod['nama_produsen']); ?></h2>
                                     </div>
                                     <div class="merchant-location-stock-row">
-                                        <div class="location-meta-wrap">
+                                        <div class="location-meta-wrap" title="<?php echo escapeHtml($prod['alamat_ambil']); ?>">
                                             <img src="assets/images/icon_gps.svg" alt="Lokasi" class="pin-icon" />
-                                            <span><?php echo escapeHtml($prod['alamat_ambil']); ?></span>
+                                            <span class="location-address-text"><?php echo escapeHtml($prod['alamat_ambil']); ?></span>
                                         </div>
                                         <span class="stock-tag-pill">Stok: <?php echo escapeHtml((string) $prod['total_stok']); ?></span>
                                     </div>
@@ -298,48 +297,46 @@ require_once 'includes/navbar.php';
                                 <a href="item_detail.php?id=<?php echo escapeHtml((string) $item_pertama_id); ?>" class="today-menu-all-link">Rincian menu &gt;</a>
                             </div>
 
-                            <?php foreach ($chunks as $row_idx => $row_items): ?>
-                                <div class="mini-cards-row"<?php echo $row_idx > 0 ? ' style="margin-top: 12px;"' : ''; ?>>
-                                    <?php foreach ($row_items as $m): ?>
-                                        <?php
-                                        $mid = (int) $m['id'];
-                                        $mharga = (int) $m['harga'];
-                                        $mstok = (int) $m['stok'];
-                                        $mfoto = crud1FormatFotoUrl($m['foto_makanan']);
-                                        $detail_url = 'item_detail.php?id=' . $mid;
-                                        ?>
-                                        <div class="mini-food-card">
-                                            <a href="<?php echo escapeHtml($detail_url); ?>" class="mini-food-img-wrap">
-                                                <img src="<?php echo escapeHtml($mfoto); ?>" alt="<?php echo escapeHtml($m['nama_makanan']); ?>" class="mini-food-img" />
-                                            </a>
-                                            <a href="<?php echo escapeHtml($detail_url); ?>" class="mini-food-title" title="<?php echo escapeHtml($m['nama_makanan']); ?>">
-                                                <?php echo escapeHtml($m['nama_makanan']); ?>
-                                            </a>
-                                            <div class="mini-food-stock">Stok: <?php echo escapeHtml((string) $mstok); ?></div>
-                                            <div class="mini-food-bottom-row">
-                                                <span class="mini-food-price"><?php echo escapeHtml(formatRupiah($mharga)); ?></span>
-                                                <?php if ($konsumen_terverifikasi): ?>
-                                                    <form action="cart.php" method="post" style="display: inline; margin: 0; padding: 0;">
-                                                        <div style="display: inline;">
-                                                            <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
-                                                            <input type="hidden" name="aksi" value="tambah" />
-                                                            <input type="hidden" name="item_id" value="<?php echo escapeHtml((string) $mid); ?>" />
-                                                            <input type="hidden" name="jumlah" value="1" />
-                                                            <button type="submit" class="btn-add-mini-item" title="Tambah ke Keranjang">
-                                                                <img src="assets/images/button_add.svg" alt="Tambah" />
-                                                            </button>
-                                                        </div>
-                                                    </form>
-                                                <?php else: ?>
-                                                    <a href="<?php echo escapeHtml($detail_url); ?>" class="btn-add-mini-item" title="Lihat Rincian Makanan">
-                                                        <img src="assets/images/button_add.svg" alt="Rincian" />
-                                                    </a>
-                                                <?php endif; ?>
-                                            </div>
+                            <div class="mini-cards-row">
+                                <?php foreach ($prod['items'] as $m): ?>
+                                    <?php
+                                    $mid = (int) $m['id'];
+                                    $mharga = (int) $m['harga'];
+                                    $mstok = (int) $m['stok'];
+                                    $mfoto = crud1FormatFotoUrl($m['foto_makanan']);
+                                    $detail_url = 'item_detail.php?id=' . $mid;
+                                    ?>
+                                    <div class="mini-food-card">
+                                        <a href="<?php echo escapeHtml($detail_url); ?>" class="mini-food-img-wrap">
+                                            <img src="<?php echo escapeHtml($mfoto); ?>" alt="<?php echo escapeHtml($m['nama_makanan']); ?>" class="mini-food-img" />
+                                        </a>
+                                        <a href="<?php echo escapeHtml($detail_url); ?>" class="mini-food-title" title="<?php echo escapeHtml($m['nama_makanan']); ?>">
+                                            <?php echo escapeHtml($m['nama_makanan']); ?>
+                                        </a>
+                                        <div class="mini-food-stock">Stok: <?php echo escapeHtml((string) $mstok); ?></div>
+                                        <div class="mini-food-bottom-row">
+                                            <span class="mini-food-price"><?php echo escapeHtml(formatRupiah($mharga)); ?></span>
+                                            <?php if ($konsumen_terverifikasi): ?>
+                                                <form action="cart.php" method="post" style="display: inline; margin: 0; padding: 0;">
+                                                    <div style="display: inline;">
+                                                        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
+                                                        <input type="hidden" name="aksi" value="tambah" />
+                                                        <input type="hidden" name="item_id" value="<?php echo escapeHtml((string) $mid); ?>" />
+                                                        <input type="hidden" name="jumlah" value="1" />
+                                                        <button type="submit" class="btn-add-mini-item" title="Tambah ke Keranjang">
+                                                            <img src="assets/images/button_add.svg" alt="Tambah" />
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            <?php else: ?>
+                                                <a href="<?php echo escapeHtml($detail_url); ?>" class="btn-add-mini-item" title="Lihat Rincian Makanan">
+                                                    <img src="assets/images/button_add.svg" alt="Rincian" />
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endforeach; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
