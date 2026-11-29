@@ -344,7 +344,8 @@ $melebihi_checkout_harian = ($sudah_checkout_hari_ini >= $maks_checkout_harian) 
 $bisa_checkout = (!empty($daftar_item_keranjang) && !$stok_bermasalah && !$ada_item_kedaluwarsa && !$ada_produsen_belum_verif && !$melebihi_porsi_keranjang && !$melebihi_porsi_harian && !$melebihi_checkout_harian && $status_verifikasi === 'disetujui');
 
 $page_title = 'Keranjang Klaim Pangan - Pangkalan Pangan';
-$extra_css = array('checkout.css?v=7', 'components.css?v=10');
+$page_wrapper_class = 'checkout-page-wrapper';
+$extra_css = array('checkout.css?v=8', 'components.css?v=10');
 $extra_js = array('crud1_navbar.js?v=1');
 require_once 'includes/header.php';
 require_once 'includes/navbar.php';
@@ -355,36 +356,36 @@ require_once 'includes/navbar.php';
         <h1 class="checkout-page-title">Keranjang Klaim Pangan</h1>
 
         <?php if (isset($_SESSION['flash_success'])): ?>
-            <div class="alert alert-success" style="margin-bottom: 20px; padding: 12px 16px; background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; border-radius: 6px;">
+            <div class="alert alert-success">
                 <?php echo escapeHtml($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?>
             </div>
         <?php endif; ?>
 
         <?php if (isset($_SESSION['flash_error'])): ?>
-            <div class="alert alert-danger" style="margin-bottom: 20px; padding: 12px 16px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 6px;">
+            <div class="alert alert-danger">
                 <?php echo escapeHtml($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($status_verifikasi !== 'disetujui'): ?>
             <?php
-            $box_bg = ($status_verifikasi === 'ditolak') ? '#f8d7da' : '#fff3cd';
-            $box_border = ($status_verifikasi === 'ditolak') ? '#e53e3e' : '#ffc107';
-            $box_color = ($status_verifikasi === 'ditolak') ? '#721c24' : '#856404';
+            $box_bg = ($status_verifikasi === 'ditolak') ? '#fff5f2' : '#fff7ed';
+            $box_border = ($status_verifikasi === 'ditolak') ? '#b54128' : '#e88635';
+            $box_color = '#9a3412';
             ?>
-            <div class="posko-alert-box" style="margin-bottom: 24px; background: <?php echo $box_bg; ?>; border-left: 4px solid <?php echo $box_border; ?>; color: <?php echo $box_color; ?>; padding: 14px 18px;">
+            <div class="posko-alert-box" style="margin: 0 auto 24px auto; max-width: 810px; background: <?php echo $box_bg; ?>; border-left: 4px solid <?php echo $box_border; ?>; color: <?php echo $box_color; ?>; padding: 14px 18px;">
                 <strong>Perhatian Akun:</strong> Status verifikasi akun Anda saat ini adalah <em><?php echo escapeHtml(ucfirst($status_verifikasi)); ?></em><?php echo ($status_verifikasi === 'ditolak' && $catatan_verifikasi !== '') ? (' (' . escapeHtml($catatan_verifikasi) . ')') : ''; ?>.
                 Klaim paket pangan hanya dapat diselesaikan setelah dokumen kelayakan (SKTM/KKS) disetujui oleh admin.
-                <a href="profile.php" style="color: inherit; font-weight: 700; text-decoration: underline;">Periksa Pengaturan Profil</a>.
+                <a href="profile.php" style="color: #0d4347; font-weight: 700; text-decoration: underline;">Periksa Pengaturan Profil</a>.
             </div>
         <?php endif; ?>
 
         <?php if (empty($daftar_item_keranjang)): ?>
-            <div class="checkout-card" style="text-align: center; padding: 48px 24px;">
+            <div class="checkout-card" style="text-align: center; padding: 48px 24px; max-width: 680px; margin: 0 auto;">
                 <img src="assets/images/logo_sprout.svg" alt="Pangkalan Pangan" style="width: 64px; height: 64px; margin-bottom: 16px;" />
-                <h2 style="font-size: 20px; color: #2D3748; margin-bottom: 8px;">Keranjang Klaim Anda Sedang Kosong</h2>
-                <p style="color: #718096; margin-bottom: 24px;">Jelajahi berbagai pilihan makanan bergizi yang tersedia untuk Anda klaim dari produsen mitra kami.</p>
-                <a href="katalog.php" class="btn-confirm-claim" style="display: inline-block; text-decoration: none; max-width: 280px; margin: 0 auto;">Lihat Katalog Makanan</a>
+                <h2 style="font-size: 20px; color: #0d4347; margin-bottom: 8px; font-weight: 800;">Keranjang Klaim Anda Sedang Kosong</h2>
+                <p style="color: #64748b; margin-bottom: 24px; font-size: 13.5px;">Jelajahi berbagai pilihan makanan bergizi yang tersedia untuk Anda klaim dari produsen mitra kami.</p>
+                <a href="katalog.php" class="btn-confirm-claim" style="max-width: 280px; margin: 0 auto;">Lihat Katalog Makanan</a>
             </div>
         <?php else: ?>
 
@@ -400,7 +401,7 @@ require_once 'includes/navbar.php';
                                 <div>
                                     <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                     <input type="hidden" name="aksi" value="kosongkan" />
-                                    <button type="submit" style="background: none; border: none; color: #E53E3E; font-size: 13px; cursor: pointer; text-decoration: underline;" onclick="return confirm('Kosongkan seluruh isi keranjang?');">Kosongkan Keranjang</button>
+                                    <button type="submit" class="cart-clear-btn" onclick="return confirm('Kosongkan seluruh isi keranjang?');">Kosongkan Keranjang</button>
                                 </div>
                             </form>
                         </div>
@@ -415,30 +416,30 @@ require_once 'includes/navbar.php';
                                 $is_expired = !empty($item['is_expired']);
                                 $is_prod_ok = !empty($item['is_prod_ok']);
                                 ?>
-                                <div class="checkout-item-row" style="align-items: center; padding: 14px 0; border-bottom: 1px solid #EDF2F7;">
+                                <div class="checkout-item-row">
                                     <div class="checkout-item-thumb">
                                         <img src="<?php echo escapeHtml($foto_src); ?>" alt="<?php echo escapeHtml($item['nama_makanan']); ?>" />
                                     </div>
-                                    <div class="checkout-item-info" style="flex: 1; padding: 0 16px;">
-                                        <h3 class="checkout-item-name" style="margin: 0 0 4px 0; font-size: 16px; color: #2D3748;">
+                                    <div class="checkout-item-info">
+                                        <h3 class="checkout-item-name">
                                             <?php echo escapeHtml($item['nama_makanan']); ?>
                                         </h3>
-                                        <p class="checkout-item-meta" style="margin: 0 0 4px 0; font-size: 13px; color: #718096;">
+                                        <p class="checkout-item-meta">
                                             Kategori: <?php echo escapeHtml($item['nama_kategori']); ?> &#8226; Produsen: <strong><?php echo escapeHtml($item['nama_produsen']); ?></strong>
                                         </p>
-                                        <p class="checkout-item-meta" style="margin: 0 0 6px 0; font-size: 12px; color: #A0AEC0;">
+                                        <p class="checkout-item-meta">
                                             Lokasi Pick-up: <?php echo escapeHtml($item['alamat_ambil']); ?>
                                         </p>
-                                        <p class="checkout-item-price-tag" style="margin: 0; font-size: 14px; font-weight: bold; color: #2F855A;">
+                                        <p class="checkout-item-price-tag">
                                             <?php echo formatRupiah($item['harga']); ?> / porsi
                                             <?php if (!$is_prod_ok): ?>
-                                                <span style="color: #E53E3E; font-size: 12px; font-weight: normal; margin-left: 8px;">(Produsen Belum Terverifikasi)</span>
+                                                <span class="val-danger" style="font-size: 12px; font-weight: 600; margin-left: 8px;">(Produsen Belum Terverifikasi)</span>
                                             <?php elseif ($is_expired): ?>
-                                                <span style="color: #E53E3E; font-size: 12px; font-weight: normal; margin-left: 8px;">(Sudah Kedaluwarsa!)</span>
+                                                <span class="val-danger" style="font-size: 12px; font-weight: 600; margin-left: 8px;">(Sudah Kedaluwarsa)</span>
                                             <?php elseif ($is_overstock): ?>
-                                                <span style="color: #E53E3E; font-size: 12px; font-weight: normal; margin-left: 8px;">(Stok hanya tersisa: <?php echo (int) $item['stok']; ?>!)</span>
+                                                <span class="val-danger" style="font-size: 12px; font-weight: 600; margin-left: 8px;">(Stok hanya tersisa: <?php echo (int) $item['stok']; ?>)</span>
                                             <?php else: ?>
-                                                <span style="color: #718096; font-size: 12px; font-weight: normal; margin-left: 8px;">(Sisa stok: <?php echo (int) $item['stok']; ?>)</span>
+                                                <span class="checkout-item-qty-meta">(Sisa stok: <?php echo (int) $item['stok']; ?>)</span>
                                             <?php endif; ?>
                                         </p>
                                     </div>
@@ -461,7 +462,7 @@ require_once 'includes/navbar.php';
                                                 <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                                 <input type="hidden" name="aksi" value="hapus" />
                                                 <input type="hidden" name="item_id" value="<?php echo (int) $item['id']; ?>" />
-                                                <button type="submit" style="background: none; border: none; color: #A0AEC0; font-size: 12px; cursor: pointer; text-decoration: underline;" title="Hapus dari keranjang">Hapus</button>
+                                                <button type="submit" class="cart-remove-btn" title="Hapus dari keranjang">Hapus</button>
                                             </div>
                                         </form>
                                     </div>
@@ -471,11 +472,11 @@ require_once 'includes/navbar.php';
 
                         <hr class="checkout-hr" />
 
-                        <div class="food-detail-bottom" style="display: flex; justify-content: space-between; align-items: center;">
-                            <span class="food-claim-qty" style="font-weight: bold; color: #2D3748;">
+                        <div class="food-detail-bottom">
+                            <span class="food-claim-qty">
                                 Total Klaim: <?php echo (int) $total_porsi_keranjang; ?> / <?php echo (int) $maks_porsi_per_keranjang; ?> Porsi
                             </span>
-                            <span class="food-claim-price" style="font-size: 18px; font-weight: bold; color: #2F855A;">
+                            <span class="food-claim-price">
                                 Total: <?php echo formatRupiah($total_harga_keranjang); ?>
                             </span>
                         </div>
@@ -494,7 +495,7 @@ require_once 'includes/navbar.php';
                             </li>
                             <li class="summary-item">
                                 <span class="summary-item-label">Status SKTM</span>
-                                <span class="summary-item-val <?php echo ($status_verifikasi === 'disetujui') ? 'val-green' : 'val-amber'; ?>"<?php echo ($status_verifikasi === 'ditolak') ? ' style="color: #991b1b;"' : ''; ?>>
+                                <span class="summary-item-val <?php echo ($status_verifikasi === 'disetujui') ? 'val-green' : (($status_verifikasi === 'ditolak') ? 'val-danger' : 'val-amber'); ?>">
                                     <?php echo escapeHtml(ucfirst($status_verifikasi)); ?>
                                 </span>
                             </li>
@@ -537,19 +538,19 @@ require_once 'includes/navbar.php';
                         <hr class="summary-divider" />
 
                         <?php if ($melebihi_porsi_keranjang): ?>
-                            <div class="alert alert-warning" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; border-radius: 4px;">
+                            <div class="alert alert-warning">
                                 Total porsi di keranjang melebihi batas maksimal <?php echo (int) $maks_porsi_per_keranjang; ?> porsi per keranjang. Silakan kurangi porsi untuk melanjutkan.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($melebihi_porsi_harian): ?>
-                            <div class="alert alert-warning" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; border-radius: 4px;">
+                            <div class="alert alert-warning">
                                 Total klaim porsi hari ini melebihi batas maksimal <?php echo (int) $maks_porsi_harian; ?> porsi per hari. Sisa kuota porsi Anda hari ini adalah <?php echo (int) $sisa_porsi_harian; ?> porsi.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($melebihi_checkout_harian): ?>
-                            <div class="alert alert-warning" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; border-radius: 4px;">
+                            <div class="alert alert-warning">
                                 <?php if ($sudah_checkout_hari_ini >= $maks_checkout_harian): ?>
                                     Anda telah mencapai batas maksimal <?php echo (int) $maks_checkout_harian; ?> kali checkout per hari. Silakan kembali lagi besok.
                                 <?php else: ?>
@@ -559,27 +560,27 @@ require_once 'includes/navbar.php';
                         <?php endif; ?>
 
                         <?php if ($ada_produsen_belum_verif): ?>
-                            <div class="alert alert-error" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 4px;">
+                            <div class="alert alert-error">
                                 Sebagian makanan berasal dari produsen yang belum terverifikasi admin. Silakan hapus item tersebut sebelum checkout.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($ada_item_kedaluwarsa): ?>
-                            <div class="alert alert-error" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 4px;">
+                            <div class="alert alert-error">
                                 Sebagian makanan di keranjang sudah melewati batas kedaluwarsa. Silakan hapus item tersebut sebelum checkout.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($stok_bermasalah): ?>
-                            <div class="alert alert-warning" style="font-size: 13px; margin-bottom: 16px; padding: 10px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 4px;">
+                            <div class="alert alert-error">
                                 Sebagian item melebihi stok yang tersedia saat ini di basis data produsen. Silakan sesuaikan jumlah porsi.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($bisa_checkout): ?>
-                            <a href="checkout.php" class="btn-confirm-claim" style="display: block; text-align: center; text-decoration: none; margin-bottom: 12px;">Lanjut ke Konfirmasi Klaim &#8594;</a>
+                            <a href="checkout.php" class="btn-confirm-claim">Lanjut ke Konfirmasi Klaim &#8594;</a>
                         <?php else: ?>
-                            <button type="button" class="btn-confirm-claim" style="opacity: 0.5; cursor: not-allowed; width: 100%; margin-bottom: 12px;" disabled="disabled">
+                            <button type="button" class="btn-confirm-claim" style="opacity: 0.55; cursor: not-allowed;" disabled="disabled">
                                 <?php
                                 if ($status_verifikasi !== 'disetujui') {
                                     echo 'Akun Belum Diverifikasi';

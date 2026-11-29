@@ -238,7 +238,8 @@ if ($stok_habis) {
 }
 
 $page_title = 'Konfirmasi Klaim Pangan - Pangkalan Pangan';
-$extra_css = array('checkout.css?v=7', 'components.css?v=10');
+$page_wrapper_class = 'checkout-page-wrapper';
+$extra_css = array('checkout.css?v=8', 'components.css?v=10');
 $extra_js = array('crud1_navbar.js?v=1');
 require_once 'includes/header.php';
 require_once 'includes/navbar.php';
@@ -249,7 +250,7 @@ require_once 'includes/navbar.php';
         <h1 class="checkout-page-title">Konfirmasi Klaim Pangan</h1>
 
         <?php if (isset($_SESSION['flash_error'])): ?>
-            <div class="alert alert-danger" style="margin-bottom: 20px; padding: 12px 16px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 6px;">
+            <div class="alert alert-danger">
                 <?php echo escapeHtml($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?>
             </div>
         <?php endif; ?>
@@ -262,7 +263,7 @@ require_once 'includes/navbar.php';
                     $logo_src = crud1FormatFotoProdusenUrl($group['logo_produsen']);
                     $batas_ambil_grup = crud1FormatKedaluwarsaTampil($group['earliest_expiry']);
                     ?>
-                    <div class="checkout-card food-detail-card" style="margin-bottom: 24px;">
+                    <div class="checkout-card food-detail-card">
                         <div class="checkout-merchant-header">
                             <div class="checkout-merchant-brand">
                                 <img src="<?php echo escapeHtml($logo_src); ?>" alt="<?php echo escapeHtml($group['nama_produsen']); ?>" class="checkout-merchant-logo" />
@@ -296,7 +297,7 @@ require_once 'includes/navbar.php';
                                             <span class="checkout-item-qty-meta">x <?php echo (int) $item['jumlah']; ?> porsi</span>
                                         </p>
                                     </div>
-                                    <div style="font-weight: bold; color: #2F855A; font-size: 15px;">
+                                    <div class="val-green" style="font-weight: 800; font-size: 15px;">
                                         <?php echo formatRupiah($item['subtotal']); ?>
                                     </div>
                                 </div>
@@ -312,7 +313,7 @@ require_once 'includes/navbar.php';
                     </div>
 
                     <!-- Kartu Lokasi Pengambilan Gerai Produsen -->
-                    <div class="checkout-card posko-detail-card" style="margin-bottom: 24px;">
+                    <div class="checkout-card posko-detail-card">
                         <h3 class="posko-card-title">Lokasi Pengambilan di Gerai Produsen</h3>
                         <div class="posko-name"><?php echo escapeHtml($group['nama_produsen']); ?></div>
                         <div class="posko-address"><?php echo escapeHtml($group['alamat_ambil']); ?></div>
@@ -379,11 +380,11 @@ require_once 'includes/navbar.php';
                             <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                         </div>
                         <div>
-                            <button type="submit" class="btn-confirm-claim" style="width: 100%; border: none; cursor: pointer; text-align: center;">Konfirmasi Klaim Sekarang</button>
+                            <button type="submit" class="btn-confirm-claim">Konfirmasi Klaim Sekarang</button>
                         </div>
                     </form>
 
-                    <a href="cart.php" class="btn-cancel-checkout" style="display: block; text-align: center; text-decoration: none; margin-top: 10px;">Kembali ke Keranjang</a>
+                    <a href="cart.php" class="btn-cancel-checkout">Kembali ke Keranjang</a>
 
                     <p class="checkout-trouble-note">Mengalami kendala klaim? <a href="customer_service.php" class="checkout-trouble-link">Bantuan</a></p>
                 </div>
