@@ -55,7 +55,7 @@
     color: #0d4347;
     text-decoration: none;
     font-size: 20px;
-    font-weight: 500;
+    font-weight: bold;
     transition: color 0.2s ease;
 }
 
@@ -96,7 +96,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 60px 20px 80px 20px;
+    padding: 10px 10px 80px 10px;
     background-image: url('../images/ambient_leaves.svg');
     background-repeat: no-repeat;
     background-position: center center;
