@@ -43,19 +43,19 @@
 }
 
 .auth-nav-menu {
+    list-style: none;
     display: flex;
     align-items: center;
-    list-style: none;
+    gap: 48px;
     margin: 0;
     padding: 0;
-    gap: 40px;
 }
 
 .auth-nav-menu a {
-    text-decoration: none;
     color: #0d4347;
-    font-size: 15px;
-    font-weight: 600;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 500;
     transition: color 0.2s ease;
 }
 
@@ -64,18 +64,25 @@
 }
 
 .btn-nav-back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     background-color: #0d4347;
     color: #ffffff;
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 12px 28px;
-    border-radius: 999px;
+    height: 52px;
+    width: 212px;
+    border-radius: 26px;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 16px 7px 7px;
+    box-sizing: border-box;
     transition: background-color 0.2s ease, transform 0.15s ease;
-    white-space: nowrap;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .btn-nav-back:hover {
