@@ -1,7 +1,7 @@
 # Rancangan Basis Data & Kamus Data Relasional
 
 **Proyek:** Tugas Besar Pemrograman Web Dasar Gasal 2026/2027  
-**Kelas / Kelompok:** Kelas D / TubesPWD_D_Kelompok  
+**Kelas / Kelompok:** Kelas D / TubesPWD_D_2  
 **Institusi:** Program Studi Informatika, Fakultas Teknologi Industri, Universitas Atma Jaya Yogyakarta  
 **Versi Dokumen:** 1.0.0 (Scaffolding Rilis)  
 **Mesin Basis Data:** MySQL 8.0+ / MariaDB 10.4+ (Bawaan XAMPP)  
