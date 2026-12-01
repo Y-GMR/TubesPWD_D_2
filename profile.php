@@ -9,11 +9,11 @@ $user_id = (int) $_SESSION['user_id'];
 $pengguna = ambilPenggunaById($conn, $user_id);
 
 if (!$pengguna) {
-    $_SESSION = array();
-    session_destroy();
+    hapusSesiPengguna();
     header('Location: login.php?error=login_required');
     exit();
 }
+sinkronSesiPengguna($pengguna);
 
 $peran_pengguna = isset($pengguna['peran']) ? $pengguna['peran'] : 'konsumen';
 $status_verif = isset($pengguna['status_verifikasi']) ? $pengguna['status_verifikasi'] : 'menunggu';
@@ -70,43 +70,65 @@ if (isset($_GET['error'])) {
     $err = bersihkanInput($_GET['error']);
     if ($err === 'data_tidak_lengkap') {
         $pesan_error = 'Nama lengkap, username, dan email wajib diisi.';
-    } elseif ($err === 'nama_tidak_valid') {
+    } 
+    else if ($err === 'nama_tidak_valid') {
         $pesan_error = 'Nama lengkap harus terdiri dari 2 hingga 100 karakter.';
-    } elseif ($err === 'email_tidak_valid') {
+    } 
+    else if ($err === 'email_tidak_valid') {
         $pesan_error = 'Format alamat email tidak valid.';
-    } elseif ($err === 'username_panjang_salah') {
+    } 
+    else if ($err === 'username_panjang_salah') {
         $pesan_error = 'Username harus terdiri dari 4 hingga 30 karakter.';
-    } elseif ($err === 'username_karakter_tidak_valid') {
+    } 
+    else if ($err === 'username_karakter_tidak_valid') {
         $pesan_error = 'Username hanya boleh berisi huruf, angka, dan garis bawah (_).';
-    } elseif ($err === 'password_terlalu_pendek') {
+    } 
+    else if ($err === 'password_terlalu_pendek') {
         $pesan_error = 'Kata sandi baru minimal harus 8 karakter.';
-    } elseif ($err === 'password_tidak_memenuhi_syarat') {
+    } 
+    else if ($err === 'password_tidak_memenuhi_syarat') {
         $pesan_error = 'Kata sandi baru harus mengandung kombinasi huruf dan angka.';
-    } elseif ($err === 'password_tidak_cocok') {
+    } 
+    else if ($err === 'password_tidak_cocok') {
         $pesan_error = 'Konfirmasi kata sandi baru tidak cocok.';
-    } elseif ($err === 'username_sudah_dipakai') {
+    } 
+    else if ($err === 'username_sudah_dipakai') {
         $pesan_error = 'Username tersebut sudah digunakan oleh akun lain.';
-    } elseif ($err === 'email_sudah_dipakai') {
+    } 
+    else if ($err === 'email_sudah_dipakai') {
         $pesan_error = 'Email tersebut sudah digunakan oleh akun lain.';
-    } elseif ($err === 'foto_format_ditolak') {
+    } 
+    else if ($err === 'foto_format_ditolak') {
         $pesan_error = 'Format foto profil harus berupa JPG, PNG, atau WEBP.';
-    } elseif ($err === 'foto_terlalu_besar') {
+    } 
+    else if ($err === 'foto_terlalu_besar') {
         $pesan_error = 'Ukuran berkas foto profil maksimal 2 MB.';
-    } elseif ($err === 'foto_mime_ditolak') {
+    } 
+    else if ($err === 'foto_mime_ditolak') {
         $pesan_error = 'Berkas foto profil tidak valid atau bukan gambar asli.';
-    } elseif ($err === 'foto_upload_gagal') {
+    } 
+    else if ($err === 'foto_upload_gagal') {
         $pesan_error = 'Gagal mengunggah foto profil baru.';
-    } elseif ($err === 'dokumen_format_ditolak') {
+    } 
+    else if ($err === 'dokumen_format_ditolak') {
         $pesan_error = 'Format dokumen kelayakan harus berupa PDF, JPG, atau PNG.';
-    } elseif ($err === 'dokumen_terlalu_besar') {
+    } 
+    else if ($err === 'dokumen_terlalu_besar') {
         $pesan_error = 'Ukuran berkas dokumen kelayakan maksimal 2 MB.';
-    } elseif ($err === 'dokumen_mime_ditolak') {
+    } 
+    else if ($err === 'dokumen_mime_ditolak') {
         $pesan_error = 'Berkas dokumen kelayakan tidak valid atau bukan PDF/gambar asli.';
-    } elseif ($err === 'dokumen_upload_gagal') {
+    } 
+    else if ($err === 'dokumen_upload_gagal') {
         $pesan_error = 'Gagal mengunggah dokumen kelayakan.';
-    } elseif ($err === 'koneksi_gagal') {
+    } 
+    else if ($err === 'koneksi_gagal') {
         $pesan_error = 'Gagal terhubung ke basis data.';
-    } else {
+    } 
+    elseif ($err === 'csrf_tidak_valid') {
+        $pesan_error = 'Sesi keamanan formulir tidak sah. Silakan muat ulang halaman dan coba lagi.';
+    } 
+    else {
         $pesan_error = 'Terjadi kesalahan sistem saat memperbarui profil.';
     }
 }
@@ -134,7 +156,7 @@ if ($peran_pengguna === 'admin') {
 
 $page_title = 'Pengaturan Profil - Pangkalan Pangan';
 $page_wrapper_class = 'profile-page-wrapper';
-$extra_css = array('profile.css?v=8');
+$extra_css = array('profile.css?v=9');
 $extra_js = array('image_preview.js', 'profile.js?v=3', 'ajax_validator.js?v=2');
 
 require_once 'includes/header.php';
@@ -148,7 +170,8 @@ require_once 'includes/header.php';
             <ul class="auth-nav-menu">
                 <li><a href="katalog.php#about">Tentang kami</a></li>
                 <li><a href="katalog.php">Katalog Pangan</a></li>
-                <li><a href="customer_service.php">Bantuan</a></li>
+                <li><a href="<?php echo ($peran_pengguna === 'admin') ? 'views/admin/manage_users.php#antrean-cs' : 'customer_service.php'; ?>"><?php echo ($peran_pengguna === 'admin') ? 'Verifikasi &amp; CS' : 'Bantuan'; ?></a></li>
+                <li><a href="actions/auth_logout.php">Keluar</a></li>
             </ul>
             <a href="<?php echo escapeHtml($beranda_kembali); ?>" class="btn-nav-back">Kembali ke Beranda</a>
         </div>
@@ -192,7 +215,7 @@ require_once 'includes/header.php';
                                 </li>
                                 <li class="profile-status-item">
                                     <span class="status-item-label">Status Verifikasi</span>
-                                    <span class="status-item-val <?php echo escapeHtml($status_class); ?>" id="profileSktmStatusVal"<?php echo $status_verif === 'ditolak' ? ' style="color: #991b1b;"' : ''; ?>><?php echo escapeHtml(ucfirst($status_verif)); ?></span>
+                                    <span class="status-item-val <?php echo escapeHtml($status_class); ?>" id="profileSktmStatusVal"><?php echo escapeHtml(ucfirst($status_verif)); ?></span>
                                 </li>
 <?php if ($peran_pengguna === 'konsumen'): ?>
                                 <li class="profile-status-item">
@@ -206,7 +229,7 @@ require_once 'includes/header.php';
 <?php endif; ?>
                                 <li class="profile-status-item">
                                     <span class="status-item-label">Bergabung Sejak</span>
-                                    <span class="status-item-val val-dark"><?php echo escapeHtml(substr($pengguna['dibuat_pada'], 0, 10)); ?></span>
+                                    <span class="status-item-val val-dark"><?php echo escapeHtml(substr((string) (isset($pengguna['dibuat_pada']) ? $pengguna['dibuat_pada'] : ''), 0, 10)); ?></span>
                                 </li>
                             </ul>
 
@@ -220,9 +243,11 @@ require_once 'includes/header.php';
 <?php if ($status_verif === 'disetujui'): ?>
                                 Akun telah diverifikasi<?php echo $catatan_verif !== '' ? (': ' . escapeHtml($catatan_verif)) : '.'; ?>
 <?php elseif ($status_verif === 'ditolak'): ?>
-                                Verifikasi ditolak<?php echo $catatan_verif !== '' ? (': ' . escapeHtml($catatan_verif)) : '. Silakan unggah ulang dokumen yang valid.'; ?>
-<?php else: ?>
+                                Verifikasi ditolak<?php echo $catatan_verif !== '' ? (': ' . escapeHtml($catatan_verif)) : ($peran_pengguna === 'konsumen' ? '. Silakan unggah ulang dokumen yang valid.' : '. Hubungi pusat bantuan untuk klarifikasi.'); ?>
+<?php elseif ($peran_pengguna === 'konsumen'): ?>
                                 Akun menunggu verifikasi admin<?php echo $dokumen_raw === '' ? '. Unggah dokumen SKTM/KKS di formulir.' : ' (dokumen sudah diunggah).'; ?>
+<?php else: ?>
+                                Akun <?php echo escapeHtml($peran_pengguna); ?> sedang menunggu peninjauan dan persetujuan admin.
 <?php endif; ?>
                             </div>
                         </div>
@@ -234,6 +259,9 @@ require_once 'includes/header.php';
                             <hr class="profile-divider" />
 
                             <form action="actions/auth_profile_update.php" method="post" enctype="multipart/form-data" class="profile-edit-form" id="profileEditForm">
+                                <div>
+                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
+                                </div>
                                 <div class="form-group-full">
                                     <label for="inputNamaLengkap" class="profile-form-label">Nama Lengkap</label>
                                     <input type="text" id="inputNamaLengkap" name="nama_lengkap" class="profile-form-input" value="<?php echo escapeHtml($pengguna['nama_lengkap']); ?>" />
@@ -262,7 +290,7 @@ require_once 'includes/header.php';
                                         <input type="file" id="inputDokumenKelayakan" name="dokumen_kelayakan" accept="application/pdf,image/jpeg,image/png" class="profile-doc-file-input" />
                                         <span class="profile-doc-file-name" id="profileDocFileName">
 <?php if ($dokumen_rel !== ''): ?>
-                                            Berkas tersimpan: <a href="<?php echo escapeHtml($dokumen_rel); ?>"><?php echo escapeHtml(basename($dokumen_rel)); ?></a>
+                                            Berkas tersimpan: <a href="actions/view_document.php?id=<?php echo escapeHtml((string) ((int) $pengguna['id'])); ?>"><?php echo escapeHtml(basename($dokumen_rel)); ?></a>
 <?php elseif ($dokumen_raw !== ''): ?>
                                             Berkas tercatat: <?php echo escapeHtml($dokumen_raw); ?>
 <?php else: ?>

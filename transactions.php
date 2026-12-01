@@ -26,6 +26,17 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'konsumen';
 
 // 2. Ambil data profil pengguna
 $data_pengguna = ambilPenggunaById($conn, $user_id);
+if ($conn && !$data_pengguna) {
+    hapusSesiPengguna();
+    header("Location: login.php?error=login_required");
+    exit();
+}
+if ($data_pengguna) {
+    sinkronSesiPengguna($data_pengguna);
+    if (isset($data_pengguna['peran'])) {
+        $user_role = $data_pengguna['peran'];
+    }
+}
 $nama_user_tampil = ($data_pengguna && isset($data_pengguna['nama_lengkap']))
     ? $data_pengguna['nama_lengkap']
     : (isset($_SESSION['full_name']) ? $_SESSION['full_name'] : 'Pengguna');
@@ -84,7 +95,7 @@ $daftar_transaksi = array();
 
 if ($conn) {
     if ($user_role === 'admin') {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pk.nama_lengkap AS pihak_terkait, pk.id AS pihak_id,
                            (SELECT m.alamat_ambil FROM detail_transaksi dt JOIN makanan m ON dt.makanan_id = m.id WHERE dt.transaksi_id = t.id LIMIT 1) AS alamat_ambil
@@ -94,7 +105,7 @@ if ($conn) {
                     ORDER BY t.dibuat_pada DESC";
         $stmt_trx = mysqli_prepare($conn, $sql_trx);
     } elseif ($user_role === 'produsen') {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pk.nama_lengkap AS pihak_terkait, pk.id AS pihak_id,
                            NULL AS alamat_ambil
@@ -108,7 +119,7 @@ if ($conn) {
             mysqli_stmt_bind_param($stmt_trx, "i", $user_id);
         }
     } else {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pp.nama_lengkap AS pihak_terkait, pp.id AS pihak_id,
                            (SELECT m.alamat_ambil FROM detail_transaksi dt JOIN makanan m ON dt.makanan_id = m.id WHERE dt.transaksi_id = t.id LIMIT 1) AS alamat_ambil
@@ -155,15 +166,23 @@ if ($conn) {
 
 // Cari transaksi aktif utama untuk tiket display (status 'menunggu' atau 'siap_diambil')
 $tiket_aktif = null;
-$kode_fokus = isset($_GET['code']) ? trim($_GET['code']) : '';
+$kode_fokus = (isset($_GET['code']) && is_string($_GET['code'])) ? trim($_GET['code']) : '';
 
-foreach ($daftar_transaksi as $t) {
-    if ($kode_fokus !== '' && $t['kode_transaksi'] === $kode_fokus) {
-        $tiket_aktif = $t;
-        break;
+if ($kode_fokus !== '') {
+    foreach ($daftar_transaksi as $t) {
+        if ($t['kode_transaksi'] === $kode_fokus) {
+            $tiket_aktif = $t;
+            break;
+        }
     }
-    if ($tiket_aktif === null && ($t['status'] === 'menunggu' || $t['status'] === 'siap_diambil')) {
-        $tiket_aktif = $t;
+}
+
+if ($tiket_aktif === null) {
+    foreach ($daftar_transaksi as $t) {
+        if ($t['status'] === 'menunggu' || $t['status'] === 'siap_diambil') {
+            $tiket_aktif = $t;
+            break;
+        }
     }
 }
 
@@ -172,8 +191,47 @@ if ($tiket_aktif === null && !empty($daftar_transaksi)) {
     $tiket_aktif = $daftar_transaksi[0];
 }
 
-$page_title = 'Riwayat Klaim & Tiket Transaksi - Pangkalan Pangan';
-$extra_css = array('checkout.css?v=6', 'components.css?v=6');
+if ($user_role === 'admin') {
+    $judul_halaman_trx = 'Manajemen Semua Transaksi Klaim';
+    $judul_tiket_kiri = 'Rincian Tiket Klaim';
+    $judul_riwayat_kanan = 'Daftar Semua Transaksi';
+    $back_home_url = 'views/admin/dashboard.php';
+    $back_home_label = 'Kembali ke Dashboard Admin';
+    $empty_title = 'Belum ada transaksi klaim tercatat';
+    $empty_desc = 'Transaksi klaim pangan dari seluruh konsumen dan mitra produsen akan otomatis tercatat di sini.';
+    $help_url = 'views/admin/manage_users.php#antrean-cs';
+    $help_prefix = 'Kelola aduan pengguna di ';
+    $help_link_text = 'Verifikasi & CS';
+    $catatan_tiket_role = 'Pantau kode transaksi, pihak terkait, serta status pengambilan atau pembatalan pesanan.';
+} elseif ($user_role === 'produsen') {
+    $judul_halaman_trx = 'Kelola Klaim Masuk Gerai';
+    $judul_tiket_kiri = 'Rincian Tiket Klaim';
+    $judul_riwayat_kanan = 'Semua Klaim Masuk Gerai';
+    $back_home_url = 'producer_dashboard.php';
+    $back_home_label = 'Kembali ke Dashboard Produsen';
+    $empty_title = 'Belum ada klaim masuk untuk gerai Anda';
+    $empty_desc = 'Daftar pesanan klaim paket pangan yang masuk dari konsumen untuk gerai Anda akan otomatis tercatat di sini.';
+    $help_url = 'customer_service.php';
+    $help_prefix = 'Mengalami kendala klaim? ';
+    $help_link_text = 'Bantuan';
+    $catatan_tiket_role = 'Cocokkan kode transaksi ini dengan tiket yang ditunjukkan penerima manfaat saat pengambilan pangan di gerai Anda.';
+} else {
+    $judul_halaman_trx = 'Riwayat Klaim & Tiket Transaksi';
+    $judul_tiket_kiri = 'Tiket Pengambilan Pangan';
+    $judul_riwayat_kanan = 'Semua Riwayat Klaim';
+    $back_home_url = 'katalog.php';
+    $back_home_label = 'Kembali ke Katalog';
+    $empty_title = 'Belum ada riwayat klaim';
+    $empty_desc = 'Daftar makanan yang berhasil Anda klaim dan ambil di gerai produsen akan otomatis tercatat di sini.';
+    $help_url = 'customer_service.php';
+    $help_prefix = 'Mengalami kendala klaim? ';
+    $help_link_text = 'Bantuan';
+    $catatan_tiket_role = 'Tunjukkan kode transaksi kepada staf gerai produsen saat pengambilan makanan sebelum batas waktu operasional berakhir.';
+}
+
+$page_title = $judul_halaman_trx . ' - Pangkalan Pangan';
+$page_wrapper_class = 'checkout-page-wrapper';
+$extra_css = array('checkout.css?v=8', 'components.css?v=10');
 $extra_js = array('crud1_navbar.js?v=1');
 require_once 'includes/header.php';
 require_once 'includes/navbar.php';
@@ -181,16 +239,21 @@ require_once 'includes/navbar.php';
 
 <div class="checkout-main-section">
     <div class="checkout-container">
-        <h1 class="checkout-page-title">Riwayat Klaim &amp; Tiket Transaksi</h1>
+<?php if ($user_role === 'admin' || $user_role === 'produsen'): ?>
+        <div class="back-link-wrap" style="margin-bottom: 14px;">
+            <a href="<?php echo escapeHtml($back_home_url); ?>" class="back-link-btn">&#8592; <?php echo escapeHtml($back_home_label); ?></a>
+        </div>
+<?php endif; ?>
+        <h1 class="checkout-page-title"><?php echo escapeHtml($judul_halaman_trx); ?></h1>
 
         <?php if (isset($_SESSION['flash_success'])): ?>
-            <div class="alert alert-success" style="margin-bottom: 20px; padding: 12px 16px; background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; border-radius: 6px;">
+            <div class="alert alert-success">
                 <?php echo escapeHtml($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?>
             </div>
         <?php endif; ?>
 
         <?php if (isset($_SESSION['flash_error'])): ?>
-            <div class="alert alert-danger" style="margin-bottom: 20px; padding: 12px 16px; background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; border-radius: 6px;">
+            <div class="alert alert-danger">
                 <?php echo escapeHtml($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?>
             </div>
         <?php endif; ?>
@@ -198,25 +261,25 @@ require_once 'includes/navbar.php';
         <div class="claim-history-grid">
             <!-- Kolom Kiri: Tiket Pengambilan Aktif -->
             <div class="checkout-card claim-ticket-card">
-                <h2 class="summary-title" style="text-align: center;">Tiket Pengambilan Pangan</h2>
+                <h2 class="summary-title" style="text-align: center;"><?php echo escapeHtml($judul_tiket_kiri); ?></h2>
                 <hr class="summary-divider" />
 
                 <?php if ($tiket_aktif): ?>
                     <?php
                     $status_badge_text = '';
-                    $status_badge_color = '';
+                    $status_val_class = 'val-dark';
                     if ($tiket_aktif['status'] === 'menunggu') {
                         $status_badge_text = 'Menunggu Konfirmasi Gerai';
-                        $status_badge_color = '#D69E2E';
+                        $status_val_class = 'val-amber';
                     } elseif ($tiket_aktif['status'] === 'siap_diambil') {
                         $status_badge_text = 'Siap Diambil di Gerai';
-                        $status_badge_color = '#38A169';
+                        $status_val_class = 'val-green';
                     } elseif ($tiket_aktif['status'] === 'selesai') {
                         $status_badge_text = 'Klaim Selesai Diambil';
-                        $status_badge_color = '#3182CE';
+                        $status_val_class = 'val-teal';
                     } elseif ($tiket_aktif['status'] === 'dibatalkan') {
                         $status_badge_text = 'Klaim Dibatalkan';
-                        $status_badge_color = '#E53E3E';
+                        $status_val_class = 'val-danger';
                     }
                     ?>
 
@@ -228,7 +291,7 @@ require_once 'includes/navbar.php';
                         </li>
                         <li class="summary-item">
                             <span class="summary-item-label">Status SKTM</span>
-                            <span class="summary-item-val <?php echo ($status_sktm === 'disetujui') ? 'val-green' : 'val-amber'; ?>">
+                            <span class="summary-item-val <?php echo ($status_sktm === 'disetujui') ? 'val-green' : (($status_sktm === 'ditolak') ? 'val-danger' : 'val-amber'); ?>">
                                 <?php echo escapeHtml(ucfirst($status_sktm)); ?>
                             </span>
                         </li>
@@ -252,6 +315,18 @@ require_once 'includes/navbar.php';
                             <span class="summary-item-label">Tempat Pengambilan</span>
                             <span class="summary-item-val val-dark"><?php echo escapeHtml($tiket_aktif['pihak_terkait']); ?></span>
                         </li>
+                        <li class="summary-item">
+                            <span class="summary-item-label">Total Pembayaran</span>
+                            <span class="summary-item-val val-green"><?php echo formatRupiah($tiket_aktif['total_harga']); ?></span>
+                        </li>
+                        <li class="summary-item">
+                            <span class="summary-item-label">Metode Pembayaran</span>
+                            <span class="summary-item-val val-dark"><?php echo escapeHtml(formatMetodePembayaran(isset($tiket_aktif['metode_pembayaran']) ? $tiket_aktif['metode_pembayaran'] : 'tunai_gerai')); ?></span>
+                        </li>
+                        <li class="summary-item">
+                            <span class="summary-item-label">Waktu Pemesanan</span>
+                            <span class="summary-item-val val-dark"><?php echo escapeHtml(date('d M Y, H:i', strtotime($tiket_aktif['dibuat_pada']))); ?> WIB</span>
+                        </li>
 <?php else: ?>
                         <li class="summary-item">
                             <span class="summary-item-label">Konsumen</span>
@@ -266,6 +341,10 @@ require_once 'includes/navbar.php';
                             <span class="summary-item-val val-green"><?php echo formatRupiah($tiket_aktif['total_harga']); ?></span>
                         </li>
                         <li class="summary-item">
+                            <span class="summary-item-label">Metode Pembayaran</span>
+                            <span class="summary-item-val val-dark"><?php echo escapeHtml(formatMetodePembayaran(isset($tiket_aktif['metode_pembayaran']) ? $tiket_aktif['metode_pembayaran'] : 'tunai_gerai')); ?></span>
+                        </li>
+                        <li class="summary-item">
                             <span class="summary-item-label">Waktu Pemesanan</span>
                             <span class="summary-item-val val-dark"><?php echo escapeHtml(date('d M Y, H:i', strtotime($tiket_aktif['dibuat_pada']))); ?> WIB</span>
                         </li>
@@ -273,30 +352,30 @@ require_once 'includes/navbar.php';
                         <?php if (!empty($tiket_aktif['alamat_ambil'])): ?>
                             <li class="summary-item">
                                 <span class="summary-item-label">Alamat Gerai</span>
-                                <span class="summary-item-val val-dark" style="font-size: 12px; max-width: 200px; text-align: right;">
+                                <span class="summary-item-val val-dark" style="font-size: 11.5px; max-width: 195px; text-align: right;">
                                     <?php echo escapeHtml($tiket_aktif['alamat_ambil']); ?>
                                 </span>
                             </li>
                         <?php endif; ?>
                         <li class="summary-item">
                             <span class="summary-item-label">Status Klaim</span>
-                            <span class="summary-item-val" style="color: <?php echo $status_badge_color; ?>; font-weight: bold;">
+                            <span class="summary-item-val <?php echo escapeHtml($status_val_class); ?>">
                                 <?php echo escapeHtml($status_badge_text); ?>
                             </span>
                         </li>
                     </ul>
 
-                    <div class="ticket-box" style="margin: 20px 0; padding: 16px; background-color: #F7FAFC; border: 2px dashed #CBD5E0; border-radius: 8px; text-align: center;">
-                        <div class="ticket-label" style="font-size: 12px; letter-spacing: 1px; color: #718096; margin-bottom: 4px;">KODE TIKET TRANSAKSI</div>
-                        <div class="ticket-code" style="font-size: 24px; font-weight: bold; color: #2B6CB0; letter-spacing: 2px;">
+                    <div class="ticket-box">
+                        <div class="ticket-label">KODE TRANSAKSI</div>
+                        <div class="ticket-code">
                             <?php echo escapeHtml($tiket_aktif['kode_transaksi']); ?>
                         </div>
                     </div>
 
                     <!-- Rincian Item pada Tiket -->
-                    <div style="margin-bottom: 16px; font-size: 13px; color: #4A5568;">
-                        <strong>Menu yang Diklaim:</strong>
-                        <ul style="margin: 6px 0 0 16px; padding: 0;">
+                    <div class="ticket-items-box">
+                        <span class="ticket-items-title">Menu yang Diklaim</span>
+                        <ul class="ticket-items-list">
                             <?php foreach ($tiket_aktif['items'] as $it): ?>
                                 <li><?php echo escapeHtml($it['nama_makanan']); ?> x <?php echo (int) $it['jumlah']; ?> porsi (<?php echo formatRupiah($it['subtotal']); ?>)</li>
                             <?php endforeach; ?>
@@ -304,18 +383,19 @@ require_once 'includes/navbar.php';
                     </div>
 
                     <?php if ($tiket_aktif['status'] !== 'dibatalkan'): ?>
-                        <p class="ticket-reminder-note" style="font-size: 12px; color: #718096; line-height: 1.4; margin-bottom: 16px;">
-                            Tunjukkan kode transaksi kepada staf gerai produsen saat pengambilan makanan sebelum batas waktu operasional berakhir.
+                        <p class="ticket-reminder-note">
+                            <?php echo escapeHtml($catatan_tiket_role); ?>
                         </p>
                     <?php endif; ?>
 
                     <!-- Tombol Aksi Pembatalan (Jika Masih Status Menunggu) -->
                     <?php if (($user_role === 'konsumen' || $user_role === 'admin') && $tiket_aktif['status'] === 'menunggu'): ?>
-                        <form action="actions/crud2_status_update.php" method="post" style="margin: 0 0 12px 0;" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan klaim pesanan ini? Stok porsi akan dikembalikan ke inventaris.');">
+                        <form action="actions/crud2_status_update.php" method="post" style="margin: 0;" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan klaim pesanan ini? Stok porsi akan dikembalikan ke inventaris.');">
                             <div>
+                                <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                 <input type="hidden" name="transaksi_id" value="<?php echo (int) $tiket_aktif['id']; ?>" />
                                 <input type="hidden" name="aksi" value="batal" />
-                                <button type="submit" class="btn-cancel-checkout" style="width: 100%; border: 1px solid #E53E3E; background-color: #FFF5F5; color: #E53E3E; cursor: pointer; padding: 10px; border-radius: 6px; font-weight: bold;">
+                                <button type="submit" class="btn-ticket-cancel">
                                     Batalkan Klaim Ini
                                 </button>
                             </div>
@@ -325,21 +405,23 @@ require_once 'includes/navbar.php';
                     <!-- Tombol Aksi untuk Produsen atau Admin (Ubah Status ke Siap Diambil / Selesai) -->
                     <?php if ($user_role === 'produsen' || $user_role === 'admin'): ?>
                         <?php if ($tiket_aktif['status'] === 'menunggu'): ?>
-                            <form action="actions/crud2_status_update.php" method="post" style="margin-bottom: 10px;">
+                            <form action="actions/crud2_status_update.php" method="post" style="margin: 0;">
                                 <div>
+                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                     <input type="hidden" name="transaksi_id" value="<?php echo (int) $tiket_aktif['id']; ?>" />
                                     <input type="hidden" name="status" value="siap_diambil" />
-                                    <button type="submit" class="btn-confirm-claim" style="width: 100%; border: none; cursor: pointer;">
+                                    <button type="submit" class="btn-confirm-claim">
                                         Tandai Siap Diambil
                                     </button>
                                 </div>
                             </form>
                         <?php elseif ($tiket_aktif['status'] === 'siap_diambil'): ?>
-                            <form action="actions/crud2_status_update.php" method="post" style="margin-bottom: 10px;">
+                            <form action="actions/crud2_status_update.php" method="post" style="margin: 0;">
                                 <div>
+                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                     <input type="hidden" name="transaksi_id" value="<?php echo (int) $tiket_aktif['id']; ?>" />
                                     <input type="hidden" name="status" value="selesai" />
-                                    <button type="submit" class="btn-confirm-claim" style="width: 100%; border: none; cursor: pointer; background-color: #2B6CB0;">
+                                    <button type="submit" class="btn-confirm-claim btn-claim-complete">
                                         Tandai Telah Selesai Diambil
                                     </button>
                                 </div>
@@ -347,21 +429,21 @@ require_once 'includes/navbar.php';
                         <?php endif; ?>
                     <?php endif; ?>
 
-                    <a href="katalog.php" class="btn-ticket-catalog" style="display: block; text-align: center; text-decoration: none;">Kembali ke Katalog</a>
+                    <a href="<?php echo escapeHtml($back_home_url); ?>" class="btn-ticket-catalog"><?php echo escapeHtml($back_home_label); ?></a>
 
                 <?php else: ?>
-                    <p style="text-align: center; color: #718096; padding: 24px 0;">Belum ada tiket aktif yang dipilih.</p>
-                    <a href="katalog.php" class="btn-ticket-catalog" style="display: block; text-align: center; text-decoration: none;">Jelajahi Makanan</a>
+                    <p class="ticket-reminder-note" style="padding: 20px 0;">Belum ada tiket aktif yang dipilih.</p>
+                    <a href="<?php echo escapeHtml($back_home_url); ?>" class="btn-ticket-catalog"><?php echo escapeHtml($back_home_label); ?></a>
                 <?php endif; ?>
 
-                <p class="checkout-trouble-note" style="margin-top: 16px; text-align: center;">
-                    Mengalami kendala klaim? <a href="customer_service.php" class="checkout-trouble-link">Bantuan</a>
+                <p class="checkout-trouble-note">
+                    <?php echo escapeHtml($help_prefix); ?><a href="<?php echo escapeHtml($help_url); ?>" class="checkout-trouble-link"><?php echo escapeHtml($help_link_text); ?></a>
                 </p>
             </div>
 
             <!-- Kolom Kanan: Riwayat Transaksi Lengkap -->
             <div class="checkout-card claim-past-card">
-                <h2 class="past-history-title">Semua Riwayat Klaim</h2>
+                <h2 class="past-history-title"><?php echo escapeHtml($judul_riwayat_kanan); ?></h2>
                 <hr class="summary-divider" />
 
                 <?php if (empty($daftar_transaksi)): ?>
@@ -369,77 +451,73 @@ require_once 'includes/navbar.php';
                         <div class="history-empty-icon-wrap">
                             <img src="assets/images/logo_sprout.svg" alt="Pangkalan Pangan" class="history-empty-icon" />
                         </div>
-                        <h3 class="history-empty-title">Belum ada riwayat klaim</h3>
-                        <p class="history-empty-desc">Daftar makanan yang berhasil Anda klaim dan ambil di gerai produsen akan otomatis tercatat di sini.</p>
-                        <a href="katalog.php" class="btn-history-catalog" style="text-decoration: none;">Jelajahi Makanan</a>
+                        <h3 class="history-empty-title"><?php echo escapeHtml($empty_title); ?></h3>
+                        <p class="history-empty-desc"><?php echo escapeHtml($empty_desc); ?></p>
+                        <a href="<?php echo escapeHtml($back_home_url); ?>" class="btn-history-catalog"><?php echo escapeHtml(($user_role === 'konsumen') ? 'Jelajahi Makanan' : $back_home_label); ?></a>
                     </div>
                 <?php else: ?>
-                    <ul class="past-history-list" style="display: block; list-style: none; padding: 0; margin: 0;">
+                    <ul class="past-history-list">
                         <?php foreach ($daftar_transaksi as $tr): ?>
                             <?php
-                            $st_color = '#718096';
+                            $st_cls = 'st-done';
                             $st_label = ucfirst($tr['status']);
                             if ($tr['status'] === 'menunggu') {
-                                $st_color = '#D69E2E';
+                                $st_cls = 'st-waiting';
                                 $st_label = 'Menunggu';
                             } elseif ($tr['status'] === 'siap_diambil') {
-                                $st_color = '#38A169';
+                                $st_cls = 'st-ready';
                                 $st_label = 'Siap Diambil';
                             } elseif ($tr['status'] === 'selesai') {
-                                $st_color = '#3182CE';
+                                $st_cls = 'st-done';
                                 $st_label = 'Selesai';
                             } elseif ($tr['status'] === 'dibatalkan') {
-                                $st_color = '#E53E3E';
+                                $st_cls = 'st-cancelled';
                                 $st_label = 'Dibatalkan';
                             }
+
+                            $is_aktif_row = ($tiket_aktif && (int) $tiket_aktif['id'] === (int) $tr['id']);
+                            $ringkasan_item_list = array();
+                            foreach ($tr['items'] as $item) {
+                                $ringkasan_item_list[] = $item['nama_makanan'] . ' (' . (int) $item['jumlah'] . ' porsi)';
+                            }
+                            $ringkasan_menu_teks = !empty($ringkasan_item_list) ? implode(', ', $ringkasan_item_list) : $tr['kode_transaksi'];
                             ?>
-                            <li style="padding: 16px; margin-bottom: 12px; background: #FFF; border: 1px solid #E2E8F0; border-radius: 8px;">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                                    <div>
-                                        <a href="transactions.php?code=<?php echo urlencode($tr['kode_transaksi']); ?>" style="font-weight: bold; color: #2B6CB0; text-decoration: none; font-size: 15px;">
-                                            <?php echo escapeHtml($tr['kode_transaksi']); ?>
-                                        </a>
-                                        <div style="font-size: 12px; color: #A0AEC0; margin-top: 2px;">
-                                            <?php echo escapeHtml(date('d M Y, H:i', strtotime($tr['dibuat_pada']))); ?> WIB
-                                        </div>
-                                    </div>
-                                    <span style="display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; color: #FFF; background-color: <?php echo $st_color; ?>;">
+                            <li class="past-history-item<?php echo $is_aktif_row ? ' is-active' : ''; ?>">
+                                <div class="past-history-top">
+                                    <a href="transactions.php?code=<?php echo urlencode($tr['kode_transaksi']); ?>" class="past-history-food">
+                                        <?php echo escapeHtml($ringkasan_menu_teks); ?>
+                                    </a>
+                                    <span class="past-history-status <?php echo escapeHtml($st_cls); ?>">
                                         <?php echo escapeHtml($st_label); ?>
                                     </span>
                                 </div>
 
-                                <div style="font-size: 13px; color: #4A5568; margin-bottom: 8px;">
+                                <p class="past-history-meta">
+                                    <?php echo escapeHtml($tr['kode_transaksi']); ?>
+                                    &#8226;
 <?php if ($user_role === 'admin'): ?>
-                                    <strong>Konsumen:</strong> <?php echo escapeHtml($tr['nama_konsumen']); ?> &#8226;
-                                    <strong>Produsen:</strong> <?php echo escapeHtml($tr['nama_produsen']); ?>
+                                    <?php echo escapeHtml($tr['nama_konsumen']); ?> &#8594; <?php echo escapeHtml($tr['nama_produsen']); ?>
 <?php else: ?>
-                                    <strong><?php echo ($user_role === 'produsen') ? 'Konsumen:' : 'Gerai Produsen:'; ?></strong>
                                     <?php echo escapeHtml($tr['pihak_terkait']); ?>
 <?php endif; ?>
-                                </div>
+                                    &#8226; <?php echo escapeHtml(date('d M Y, H:i', strtotime($tr['dibuat_pada']))); ?> WIB
+                                </p>
 
-                                <div style="font-size: 13px; color: #718096; margin-bottom: 8px;">
-                                    <?php foreach ($tr['items'] as $item): ?>
-                                        <div>&#8226; <?php echo escapeHtml($item['nama_makanan']); ?> (<?php echo (int) $item['jumlah']; ?> porsi)</div>
-                                    <?php endforeach; ?>
-                                </div>
+                                <div class="past-history-bottom">
+                                    <span class="past-history-price">Total: <?php echo formatRupiah($tr['total_harga']); ?> &#8226; <?php echo escapeHtml(formatMetodePembayaran(isset($tr['metode_pembayaran']) ? $tr['metode_pembayaran'] : 'tunai_gerai')); ?></span>
 
-                                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EDF2F7; padding-top: 8px; margin-top: 8px;">
-                                    <span style="font-size: 14px; font-weight: bold; color: #2F855A;">
-                                        Total: <?php echo formatRupiah($tr['total_harga']); ?>
-                                    </span>
-
-                                    <div style="display: flex; gap: 8px;">
-                                        <a href="transactions.php?code=<?php echo urlencode($tr['kode_transaksi']); ?>" style="font-size: 12px; color: #2B6CB0; text-decoration: underline;">
+                                    <div class="past-history-actions">
+                                        <a href="transactions.php?code=<?php echo urlencode($tr['kode_transaksi']); ?>" class="past-history-action-link">
                                             Lihat Tiket
                                         </a>
 
                                         <?php if (($user_role === 'konsumen' || $user_role === 'admin') && $tr['status'] === 'menunggu'): ?>
-                                            <form action="actions/crud2_status_update.php" method="post" style="display: inline; margin: 0;" onsubmit="return confirm('Batalkan pesanan <?php echo escapeHtml($tr['kode_transaksi']); ?>?');">
+                                            <form action="actions/crud2_status_update.php" method="post" style="display: inline; margin: 0;" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan klaim pesanan ini?');">
                                                 <div style="display: inline;">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                                     <input type="hidden" name="transaksi_id" value="<?php echo (int) $tr['id']; ?>" />
                                                     <input type="hidden" name="aksi" value="batal" />
-                                                    <button type="submit" style="background: none; border: none; color: #E53E3E; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0;">
+                                                    <button type="submit" class="past-history-cancel-btn">
                                                         Batalkan
                                                     </button>
                                                 </div>

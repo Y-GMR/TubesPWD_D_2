@@ -8,10 +8,25 @@ require_role('produsen');
 
 $produsen_id = (int) $_SESSION['user_id'];
 $produsen = ambilPenggunaById($conn, $produsen_id);
+if ($conn && !$produsen) {
+    hapusSesiPengguna();
+    header('Location: login.php?error=login_required');
+    exit();
+}
+if ($produsen) {
+    sinkronSesiPengguna($produsen);
+    if ($produsen['peran'] !== 'produsen') {
+        require_role('produsen');
+    }
+}
 
 // Blokir produsen yang belum diverifikasi admin
 if (!$produsen || $produsen['status_verifikasi'] !== 'disetujui') {
-    $_SESSION['flash_error'] = 'Akun Anda sedang menunggu verifikasi admin. Anda belum dapat mengelola inventaris.';
+    if ($produsen && $produsen['status_verifikasi'] === 'ditolak') {
+        $_SESSION['flash_error'] = 'Akun produsen Anda ditolak oleh admin sehingga belum dapat mengelola inventaris.';
+    } else {
+        $_SESSION['flash_error'] = 'Akun Anda sedang menunggu verifikasi admin. Anda belum dapat mengelola inventaris.';
+    }
     header('Location: producer_dashboard.php?error=belum_diverifikasi');
     exit();
 }
@@ -66,11 +81,13 @@ $jumlah_stok_menipis = 0;
 $count_semua = count($daftar_makanan);
 $count_tersedia = 0;
 $count_menipis = 0;
+$count_expired = 0;
 $count_ditutup = 0;
 
 foreach ($daftar_makanan as $item) {
     $stok_item = (int) $item['stok'];
-    if ($stok_item > 0) {
+    $sudah_kedaluwarsa_item = (!empty($item['kedaluwarsa_pada']) && strtotime($item['kedaluwarsa_pada']) <= time());
+    if ($stok_item > 0 && !$sudah_kedaluwarsa_item) {
         $total_siap_diambil += $stok_item;
         if ($stok_item <= 8) {
             $jumlah_stok_menipis++;
@@ -78,7 +95,9 @@ foreach ($daftar_makanan as $item) {
         } else {
             $count_tersedia++;
         }
-    } else {
+    } elseif ($stok_item > 0 && $sudah_kedaluwarsa_item) {
+        $count_expired++;
+    } elseif ($stok_item <= 0) {
         $count_ditutup++;
     }
 }
@@ -87,6 +106,7 @@ $map_pesan = array(
     'makanan_ditambah'   => 'Makanan baru berhasil ditambahkan ke inventaris Anda.',
     'makanan_diperbarui' => 'Detail makanan berhasil diperbarui.',
     'stok_diperbarui'    => 'Jumlah stok porsi berhasil diperbarui.',
+    'stok_diperbarui_kedaluwarsa' => 'Stok disimpan, tetapi batas ambil sudah lewat. Perbarui batas waktu lewat Ubah Detail agar tampil di katalog.',
     'donasi_ditutup'     => 'Donasi makanan berhasil ditutup (stok disetel menjadi 0).',
     'makanan_dihapus'    => 'Makanan berhasil dihapus dari inventaris.'
 );
@@ -101,7 +121,8 @@ $map_error = array(
     'stok_tidak_valid'           => 'Nilai stok harus berupa bilangan bulat antara 0 hingga 9999.',
     'makanan_memiliki_transaksi' => 'Produk tidak dapat dihapus karena tercatat dalam riwayat klaim transaksi. Gunakan tombol Tutup Donasi untuk menonaktifkan.',
     'gagal_simpan'               => 'Gagal menyimpan perubahan data inventaris.',
-    'gagal_hapus'                => 'Gagal menghapus item makanan dari basis data.'
+    'gagal_hapus'                => 'Gagal menghapus item makanan dari basis data.',
+    'csrf_tidak_valid'           => 'Sesi keamanan formulir tidak sah. Silakan muat ulang halaman dan coba lagi.'
 );
 
 $flash = crud1AmbilFlashPesan($map_pesan, $map_error);
@@ -119,7 +140,7 @@ if (isset($_SESSION['flash_success'])) {
 }
 
 $page_title = 'Manajemen Inventaris Pangan - Pangkalan Pangan';
-$extra_css = array('components.css?v=8', 'inventory.css?v=1');
+$extra_css = array('components.css?v=10', 'inventory.css?v=1');
 $extra_js = array('crud1_navbar.js?v=1', 'crud1_inventory.js?v=2');
 
 require_once 'includes/header.php';
@@ -130,7 +151,7 @@ require_once 'includes/navbar.php';
             <div class="inventory-container">
 
                 <div class="inventory-top-bar">
-                    <a href="katalog.php" class="inventory-back-link">&#8592; Kembali ke Katalog</a>
+                    <a href="producer_dashboard.php" class="inventory-back-link">&#8592; Kembali ke Dashboard Produsen</a>
                     <h1 class="inventory-title">Inventaris Produk</h1>
                     <a href="add_food.php" class="btn-add-food-top">+ Donasi Makanan Baru</a>
                 </div>
@@ -188,6 +209,7 @@ require_once 'includes/navbar.php';
                         <button type="button" class="inv-pill active inv-filter-all">Semua (<?php echo escapeHtml((string) $count_semua); ?>)</button>
                         <button type="button" class="inv-pill inv-filter-available">Tersedia (<?php echo escapeHtml((string) $count_tersedia); ?>)</button>
                         <button type="button" class="inv-pill inv-filter-low">Stok Menipis (<?php echo escapeHtml((string) $count_menipis); ?>)</button>
+                        <button type="button" class="inv-pill inv-filter-expired">Kedaluwarsa (<?php echo escapeHtml((string) $count_expired); ?>)</button>
                         <button type="button" class="inv-pill inv-filter-closed">Ditutup (<?php echo escapeHtml((string) $count_ditutup); ?>)</button>
                     </div>
                 </div>
@@ -211,6 +233,8 @@ require_once 'includes/navbar.php';
 
                             if ($stok_int <= 0) {
                                 $status_kartu = 'closed';
+                            } elseif ($sudah_kedaluwarsa) {
+                                $status_kartu = 'expired';
                             } elseif ($stok_int <= 8) {
                                 $status_kartu = 'low';
                             } else {
@@ -224,7 +248,7 @@ require_once 'includes/navbar.php';
                                     <img src="<?php echo escapeHtml($foto_src); ?>" alt="<?php echo escapeHtml($item['nama_makanan']); ?>" class="inv-banner-img" />
                                     <span class="inv-stock-badge<?php echo ($stok_int <= 8) ? ' warning' : ''; ?> stock-badge-val">Stok: <?php echo escapeHtml((string) $stok_int); ?></span>
                                     <?php if ($stok_int > 0 && $sudah_kedaluwarsa): ?>
-                                        <span class="inv-low-stock-badge">Kedaluwarsa</span>
+                                        <span class="inv-low-stock-badge expired">Kedaluwarsa</span>
                                     <?php elseif ($stok_int > 0 && $stok_int <= 8): ?>
                                         <span class="inv-low-stock-badge">Stok Menipis</span>
                                     <?php elseif ($stok_int <= 0): ?>
@@ -248,6 +272,7 @@ require_once 'includes/navbar.php';
                                         <?php if ($stok_int > 0): ?>
                                             <form action="actions/crud1_item.php" method="post" class="form-inv-close" style="flex: 1; display: flex;">
                                                 <div style="display: flex; width: 100%;">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                                     <input type="hidden" name="action" value="tutup_donasi" />
                                                     <input type="hidden" name="id" value="<?php echo escapeHtml((string) $item_id); ?>" />
                                                     <button type="submit" class="btn-inv-close" style="width: 100%;">Tutup Donasi</button>
@@ -265,6 +290,7 @@ require_once 'includes/navbar.php';
                                         <?php else: ?>
                                             <form action="actions/crud1_item.php" method="post" class="form-inv-delete" style="flex: 1; display: flex;">
                                                 <div style="display: flex; width: 100%;">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                                     <input type="hidden" name="action" value="delete" />
                                                     <input type="hidden" name="id" value="<?php echo escapeHtml((string) $item_id); ?>" />
                                                     <button type="submit" class="btn-inv-close" style="width: 100%;">Hapus</button>
@@ -289,6 +315,7 @@ require_once 'includes/navbar.php';
             <div class="inv-modal">
                 <form action="actions/crud1_item.php" method="post" id="stockModalForm">
                     <div>
+                        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                         <input type="hidden" name="action" value="update_stok" />
                         <input type="hidden" name="id" id="modalItemIdInput" value="" />
                     </div>

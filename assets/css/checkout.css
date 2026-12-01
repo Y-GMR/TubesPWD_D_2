@@ -309,6 +309,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     font-size: 12.5px;
 }
 
@@ -320,6 +321,7 @@
 .summary-item-val {
     font-weight: 700;
     text-align: right;
+    word-break: break-word;
 }
 
 .val-teal {
@@ -337,6 +339,48 @@
 
 .val-amber {
     color: #d97706;
+}
+
+.val-danger {
+    color: #b54128;
+}
+
+.checkout-page-wrapper .alert {
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 auto 22px auto;
+    text-align: center;
+    box-sizing: border-box;
+    max-width: 810px;
+}
+
+.checkout-page-wrapper .alert-success {
+    background-color: #ecfdf5;
+    border: 1.5px solid #2d7a5b;
+    color: #0d4347;
+}
+
+.checkout-page-wrapper .alert-error,
+.checkout-page-wrapper .alert-danger {
+    background-color: #fff5f2;
+    border: 1.5px solid #b54128;
+    color: #9a3412;
+}
+
+.checkout-page-wrapper .alert-warning {
+    background-color: #fff7ed;
+    border: 1.5px solid #e88635;
+    color: #9a3412;
+}
+
+.summary-card .alert {
+    max-width: 100%;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    text-align: left;
 }
 
 .summary-terms {
@@ -515,6 +559,13 @@
     font-weight: 500;
 }
 
+.checkout-item-qty-meta {
+    font-size: 12px;
+    color: #64748b;
+    margin-left: 6px;
+    font-weight: 600;
+}
+
 .checkout-stepper-wrap {
     display: flex;
     align-items: center;
@@ -547,6 +598,13 @@
 .btn-step:hover {
     background-color: #b54128;
     transform: scale(1.05);
+}
+
+.btn-step:disabled {
+    background-color: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .step-qty-val {
@@ -597,7 +655,7 @@
 }
 
 .claim-past-card {
-    width: 347px;
+    width: 370px;
     flex-shrink: 0;
 }
 
@@ -623,6 +681,32 @@
     color: #0d4347;
     margin: 0;
     letter-spacing: 1px;
+    word-break: break-word;
+}
+
+.ticket-items-box {
+    background-color: #fbf9f5;
+    border: 1px solid #eadfd2;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 0 14px 0;
+    font-size: 12px;
+    color: #334155;
+}
+
+.ticket-items-title {
+    display: block;
+    font-weight: 700;
+    color: #0d4347;
+    margin: 0 0 4px 0;
+    font-size: 12px;
+}
+
+.ticket-items-list {
+    margin: 0;
+    padding-left: 16px;
+    line-height: 1.55;
+    color: #475569;
 }
 
 .ticket-reminder-note {
@@ -630,7 +714,36 @@
     line-height: 16px;
     color: #64748b;
     text-align: center;
-    margin: 0 0 18px 0;
+    margin: 0 0 16px 0;
+}
+
+.btn-ticket-cancel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 42px;
+    background-color: #fff5f2;
+    color: #b54128;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 1.5px solid #b54128;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    margin-bottom: 14px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ticket-cancel:hover {
+    background-color: #b54128;
+    color: #ffffff;
+}
+
+.btn-confirm-claim.btn-claim-complete {
+    background-color: #15803d;
 }
 
 .btn-ticket-catalog {
@@ -653,7 +766,7 @@
     transition: transform 0.15s ease, filter 0.2s ease;
     box-sizing: border-box;
     font-family: inherit;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
 }
 
 .btn-ticket-catalog:hover {
@@ -672,7 +785,7 @@
 .past-history-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -682,13 +795,27 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding-bottom: 14px;
+    padding: 10px 8px 12px 8px;
     border-bottom: 1px solid #f1f5f9;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+}
+
+.past-history-item.is-active {
+    background-color: #fffaf3;
+    border-left: 3px solid #e88635;
+    padding-left: 11px;
 }
 
 .past-history-item:last-child {
     border-bottom: none;
-    padding-bottom: 0;
+}
+
+.past-history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
 }
 
 .past-history-food {
@@ -696,12 +823,126 @@
     font-weight: 700;
     color: #0d4347;
     margin: 0;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.past-history-food:hover {
+    color: #b54128;
+}
+
+.past-history-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.past-history-status.st-waiting {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.past-history-status.st-ready {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.past-history-status.st-done {
+    background-color: #e6f4f1;
+    color: #0d4347;
+}
+
+.past-history-status.st-cancelled {
+    background-color: #fde8e8;
+    color: #b54128;
 }
 
 .past-history-meta {
     font-size: 11.5px;
     color: #64748b;
     margin: 0;
+    line-height: 1.4;
+}
+
+.past-history-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 11.5px;
+}
+
+.past-history-price {
+    font-weight: 700;
+    color: #15803d;
+}
+
+.past-history-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.past-history-action-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0d4347;
+    text-decoration: none;
+}
+
+.past-history-action-link:hover {
+    color: #b54128;
+    text-decoration: underline;
+}
+
+.past-history-cancel-btn {
+    background: none;
+    border: none;
+    color: #b54128;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.past-history-cancel-btn:hover {
+    color: #9a3412;
+}
+
+.cart-clear-btn {
+    background: none;
+    border: none;
+    color: #b54128;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.cart-remove-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.cart-remove-btn:hover {
+    color: #b54128;
 }
 
 .past-history-empty {
@@ -770,12 +1011,15 @@
 }
 
 @media (max-width: 1024px) {
-    .checkout-content-grid {
+    .checkout-content-grid,
+    .claim-history-grid {
         flex-direction: column;
         align-items: center;
     }
     .checkout-left-col,
-    .checkout-right-col {
+    .checkout-right-col,
+    .claim-ticket-card,
+    .claim-past-card {
         width: 100%;
         max-width: 600px;
     }
@@ -796,6 +1040,19 @@
 }
 
 @media (max-width: 576px) {
+    .checkout-merchant-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .checkout-item-row {
+        flex-wrap: wrap;
+    }
+    .checkout-item-info {
+        min-width: 150px;
+    }
+    .checkout-item-row > div:last-child {
+        margin-left: auto;
+    }
     .food-detail-top {
         flex-direction: column;
         align-items: flex-start;

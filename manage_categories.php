@@ -6,6 +6,19 @@ require_once 'includes/crud1_helpers.php';
 
 require_role('admin');
 
+if ($conn) {
+    $admin_aktif = ambilPenggunaById($conn, (int) $_SESSION['user_id']);
+    if (!$admin_aktif) {
+        hapusSesiPengguna();
+        header('Location: login.php?error=login_required');
+        exit();
+    }
+    sinkronSesiPengguna($admin_aktif);
+    if ($admin_aktif['peran'] !== 'admin') {
+        require_role('admin');
+    }
+}
+
 $daftar_kategori = crud1AmbilDaftarKategoriDenganJumlah($conn);
 
 $edit_id = isset($_GET['edit_id']) ? (int) $_GET['edit_id'] : 0;
@@ -35,13 +48,14 @@ $map_error = array(
     'kategori_tidak_ditemukan'  => 'Data kategori yang dituju tidak ditemukan.',
     'kategori_masih_digunakan'  => 'Kategori tidak dapat dihapus karena masih memiliki produk makanan terkait.',
     'gagal_simpan'              => 'Gagal menyimpan data kategori ke basis data.',
-    'gagal_hapus'               => 'Gagal menghapus data kategori dari basis data.'
+    'gagal_hapus'               => 'Gagal menghapus data kategori dari basis data.',
+    'csrf_tidak_valid'          => 'Sesi keamanan formulir tidak sah. Silakan muat ulang halaman dan coba lagi.'
 );
 
 $flash = crud1AmbilFlashPesan($map_pesan, $map_error);
 
 $page_title = 'Kelola Kategori Makanan - Pangkalan Pangan';
-$extra_css = array('components.css?v=9', 'manage_categories.css?v=1');
+$extra_css = array('components.css?v=10', 'manage_categories.css?v=1');
 $extra_js = array('crud1_navbar.js?v=1', 'crud1_categories.js?v=2');
 
 require_once 'includes/header.php';
@@ -80,6 +94,7 @@ require_once 'includes/navbar.php';
                         <div class="category-form-body">
                             <form id="categoryForm" action="actions/crud1_category.php" method="post">
                                 <div>
+                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                     <input type="hidden" id="catActionInput" name="action" value="<?php echo escapeHtml($form_action_mode); ?>" />
                                     <input type="hidden" id="catIdInput" name="id" value="<?php echo escapeHtml($form_id_val); ?>" />
                                 </div>
@@ -147,6 +162,7 @@ require_once 'includes/navbar.php';
                                                         <?php else: ?>
                                                             <form action="actions/crud1_category.php" method="post" class="form-cat-delete">
                                                                 <div>
+                                                                    <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                                                                     <input type="hidden" name="action" value="delete" />
                                                                     <input type="hidden" name="id" value="<?php echo escapeHtml((string) $kat_id); ?>" />
                                                                     <button type="submit" class="btn-cat-delete-active">Hapus</button>
