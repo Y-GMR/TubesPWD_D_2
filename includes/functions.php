@@ -204,4 +204,13 @@ function hapusBerkasAman($path_relatif, $dir_diizinkan, $prefix_relatif = '../')
     }
     return false;
 }
+
+function formatMetodePembayaran($kode) {
+    $peta = array(
+        'tunai_gerai' => 'Bayar Tunai di Gerai',
+        'qris_gerai'  => 'QRIS di Gerai',
+        'gratis'      => 'Gratis (Donasi Pangan)'
+    );
+    return isset($peta[$kode]) ? $peta[$kode] : 'Bayar Tunai di Gerai';
+}
 ?>

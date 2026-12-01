@@ -308,12 +308,15 @@ try {
 
     $kode_transaksi_list = array();
 
-    $sql_insert_trx = "INSERT INTO transaksi (kode_transaksi, konsumen_id, produsen_id, total_harga, status, dibuat_pada)
-                       VALUES (?, ?, ?, ?, 'menunggu', NOW())";
+    $sql_insert_trx = "INSERT INTO transaksi (kode_transaksi, konsumen_id, produsen_id, total_harga, metode_pembayaran, status, dibuat_pada)
+                       VALUES (?, ?, ?, ?, ?, 'menunggu', NOW())";
     $stmt_insert_trx = mysqli_prepare($conn, $sql_insert_trx);
     if (!$stmt_insert_trx) {
         throw new Exception("Gagal mempersiapkan kueri transaksi utama.");
     }
+
+    $metode_input = isset($_POST['metode_pembayaran']) ? trim($_POST['metode_pembayaran']) : 'tunai_gerai';
+    $metode_pilihan = ($metode_input === 'qris_gerai') ? 'qris_gerai' : 'tunai_gerai';
 
     $sql_insert_detail = "INSERT INTO detail_transaksi (transaksi_id, makanan_id, jumlah, harga_satuan, subtotal)
                           VALUES (?, ?, ?, ?, ?)";
@@ -334,9 +337,10 @@ try {
         $kode_trx = 'PP-' . date('Ymd') . '-' . $acak;
 
         $total_harga = (int) $data_trx['total_harga'];
+        $metode_trx = ($total_harga <= 0) ? 'gratis' : $metode_pilihan;
 
         // Simpan baris induk transaksi
-        mysqli_stmt_bind_param($stmt_insert_trx, "siii", $kode_trx, $user_id, $prod_id, $total_harga);
+        mysqli_stmt_bind_param($stmt_insert_trx, "siiis", $kode_trx, $user_id, $prod_id, $total_harga, $metode_trx);
         if (!mysqli_stmt_execute($stmt_insert_trx)) {
             throw new Exception("Gagal menyimpan transaksi produsen #{$prod_id}.");
         }

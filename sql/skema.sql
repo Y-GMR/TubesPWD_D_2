@@ -57,6 +57,7 @@ CREATE TABLE transaksi (
   konsumen_id INT NOT NULL,
   produsen_id INT NOT NULL,
   total_harga INT NOT NULL DEFAULT 0,
+  metode_pembayaran ENUM('tunai_gerai', 'qris_gerai', 'gratis') NOT NULL DEFAULT 'tunai_gerai',
   status ENUM('menunggu', 'siap_diambil', 'selesai', 'dibatalkan') NOT NULL DEFAULT 'menunggu',
   dibuat_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (konsumen_id) REFERENCES pengguna(id),
@@ -119,9 +120,9 @@ INSERT INTO makanan (id, produsen_id, kategori_id, nama_makanan, deskripsi, harg
 (13, 3, 3, 'Paket Kue Tradisional Harian', 'Aneka kue basah tradisional donasi gratis.', 0, 8, 'assets/images/menu_choco_bun.png', DATE_ADD(NOW(), INTERVAL 7 DAY), 'Jl. Seturan Raya No. 12, Caturtunggal, Kec. Depok, Kabupaten Sleman, DIY 55281', -7.7735, 110.4092),
 (14, 2, 5, 'Paket Air Mineral dan Teh Hangat', 'Minuman pendamping gratis untuk penerima manfaat.', 0, 10, 'assets/images/merchant_dunkin.png', DATE_ADD(NOW(), INTERVAL 7 DAY), 'Jl. Jend. Sudirman No. 54, Gowongan, Kec. Jetis, Kota Yogyakarta, DIY 55233', -7.7829, 110.3671);
 
-INSERT INTO transaksi (id, kode_transaksi, konsumen_id, produsen_id, total_harga, status) VALUES
-(1, 'PP-20261122-001', 6, 2, 14000, 'siap_diambil'),
-(2, 'PP-20261121-002', 6, 3, 8000, 'selesai');
+INSERT INTO transaksi (id, kode_transaksi, konsumen_id, produsen_id, total_harga, metode_pembayaran, status) VALUES
+(1, 'PP-20261122-001', 6, 2, 14000, 'tunai_gerai', 'siap_diambil'),
+(2, 'PP-20261121-002', 6, 3, 8000, 'qris_gerai', 'selesai');
 
 INSERT INTO detail_transaksi (id, transaksi_id, makanan_id, jumlah, harga_satuan, subtotal) VALUES
 (1, 1, 2, 2, 7000, 14000),

@@ -379,6 +379,30 @@ require_once 'includes/navbar.php';
                         <div>
                             <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION['csrf_token']); ?>" />
                         </div>
+
+                        <div style="margin: 0 0 16px 0; padding: 12px 14px; background-color: #F7FAFC; border: 1px solid #CBD5E0; border-radius: 8px;">
+                            <div style="font-size: 13px; font-weight: bold; color: #0D4347; margin-bottom: 8px;">Metode Pembayaran (Pick-up di Gerai)</div>
+                            <?php if ($total_harga > 0): ?>
+                                <div style="margin-bottom: 6px;">
+                                    <label for="payTunaiGerai" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2D3748; cursor: pointer;">
+                                        <input type="radio" id="payTunaiGerai" name="metode_pembayaran" value="tunai_gerai" checked="checked" />
+                                        <span>Bayar Tunai di Gerai (Saat Pengambilan)</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label for="payQrisGerai" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2D3748; cursor: pointer;">
+                                        <input type="radio" id="payQrisGerai" name="metode_pembayaran" value="qris_gerai" />
+                                        <span>QRIS di Gerai (Scan Saat Pengambilan)</span>
+                                    </label>
+                                </div>
+                            <?php else: ?>
+                                <div style="font-size: 13px; color: #2F855A; font-weight: bold;">
+                                    <input type="hidden" name="metode_pembayaran" value="gratis" />
+                                    Gratis (Donasi Pangan)
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
                         <div>
                             <button type="submit" class="btn-confirm-claim">Konfirmasi Klaim Sekarang</button>
                         </div>

@@ -95,7 +95,7 @@ $daftar_transaksi = array();
 
 if ($conn) {
     if ($user_role === 'admin') {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pk.nama_lengkap AS pihak_terkait, pk.id AS pihak_id,
                            (SELECT m.alamat_ambil FROM detail_transaksi dt JOIN makanan m ON dt.makanan_id = m.id WHERE dt.transaksi_id = t.id LIMIT 1) AS alamat_ambil
@@ -105,7 +105,7 @@ if ($conn) {
                     ORDER BY t.dibuat_pada DESC";
         $stmt_trx = mysqli_prepare($conn, $sql_trx);
     } elseif ($user_role === 'produsen') {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pk.nama_lengkap AS pihak_terkait, pk.id AS pihak_id,
                            NULL AS alamat_ambil
@@ -119,7 +119,7 @@ if ($conn) {
             mysqli_stmt_bind_param($stmt_trx, "i", $user_id);
         }
     } else {
-        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.status, t.dibuat_pada,
+        $sql_trx = "SELECT t.id, t.kode_transaksi, t.total_harga, t.metode_pembayaran, t.status, t.dibuat_pada,
                            pk.nama_lengkap AS nama_konsumen, pp.nama_lengkap AS nama_produsen,
                            pp.nama_lengkap AS pihak_terkait, pp.id AS pihak_id,
                            (SELECT m.alamat_ambil FROM detail_transaksi dt JOIN makanan m ON dt.makanan_id = m.id WHERE dt.transaksi_id = t.id LIMIT 1) AS alamat_ambil
@@ -320,6 +320,10 @@ require_once 'includes/navbar.php';
                             <span class="summary-item-val val-green"><?php echo formatRupiah($tiket_aktif['total_harga']); ?></span>
                         </li>
                         <li class="summary-item">
+                            <span class="summary-item-label">Metode Pembayaran</span>
+                            <span class="summary-item-val val-dark"><?php echo escapeHtml(formatMetodePembayaran(isset($tiket_aktif['metode_pembayaran']) ? $tiket_aktif['metode_pembayaran'] : 'tunai_gerai')); ?></span>
+                        </li>
+                        <li class="summary-item">
                             <span class="summary-item-label">Waktu Pemesanan</span>
                             <span class="summary-item-val val-dark"><?php echo escapeHtml(date('d M Y, H:i', strtotime($tiket_aktif['dibuat_pada']))); ?> WIB</span>
                         </li>
@@ -335,6 +339,10 @@ require_once 'includes/navbar.php';
                         <li class="summary-item">
                             <span class="summary-item-label">Total Pembayaran</span>
                             <span class="summary-item-val val-green"><?php echo formatRupiah($tiket_aktif['total_harga']); ?></span>
+                        </li>
+                        <li class="summary-item">
+                            <span class="summary-item-label">Metode Pembayaran</span>
+                            <span class="summary-item-val val-dark"><?php echo escapeHtml(formatMetodePembayaran(isset($tiket_aktif['metode_pembayaran']) ? $tiket_aktif['metode_pembayaran'] : 'tunai_gerai')); ?></span>
                         </li>
                         <li class="summary-item">
                             <span class="summary-item-label">Waktu Pemesanan</span>
@@ -496,7 +504,7 @@ require_once 'includes/navbar.php';
                                 </p>
 
                                 <div class="past-history-bottom">
-                                    <span class="past-history-price">Total: <?php echo formatRupiah($tr['total_harga']); ?></span>
+                                    <span class="past-history-price">Total: <?php echo formatRupiah($tr['total_harga']); ?> &#8226; <?php echo escapeHtml(formatMetodePembayaran(isset($tr['metode_pembayaran']) ? $tr['metode_pembayaran'] : 'tunai_gerai')); ?></span>
 
                                     <div class="past-history-actions">
                                         <a href="transactions.php?code=<?php echo urlencode($tr['kode_transaksi']); ?>" class="past-history-action-link">
