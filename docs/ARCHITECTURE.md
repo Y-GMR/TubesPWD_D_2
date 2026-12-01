@@ -1,7 +1,7 @@
 # Arsitektur Sistem & Spesifikasi Teknis
 
 **Proyek:** Tugas Besar Pemrograman Web Dasar Gasal 2026/2027  
-**Kelas / Kelompok:** Kelas D / TubesPWD_D_Kelompok  
+**Kelas / Kelompok:** Kelas D / TubesPWD_D_2  
 **Institusi:** Program Studi Informatika, Fakultas Teknologi Industri, Universitas Atma Jaya Yogyakarta  
 **Versi Dokumen:** 1.0.0 (Scaffolding Rilis)  
 **Lingkungan Target:** Apache 2.4+ / PHP 8.0+ / MySQL 8.0+ (Lingkungan Standar XAMPP di Windows/macOS/Linux)  
@@ -25,7 +25,7 @@ Aplikasi ini menerapkan arsitektur modular prosedural berbasis Model-View-Contro
                                        v
 +-----------------------------------------------------------------------------+
 |                     LAPISAN SERVER WEB (APACHE / XAMPP)                     |
-|  - DocumentRoot: /TubesPWD_D_Kelompok/ atau direktori htdocs XAMPP          |
+|  - DocumentRoot: /TubesPWD_D_2/ atau direktori htdocs XAMPP                 |
 |  - Distribusi Aset Statis: /assets/css/, /assets/js/, /uploads/             |
 |  - Eksekusi Modul PHP (mod_php atau php-fpm)                                |
 +--------------------------------------+--------------------------------------+

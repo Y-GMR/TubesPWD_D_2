@@ -1,7 +1,7 @@
 # Spesifikasi Kontrak API & Pengendali Aksi Backend
 
 **Proyek:** Tugas Besar Pemrograman Web Dasar Gasal 2026/2027  
-**Kelas / Kelompok:** Kelas D / TubesPWD_D_Kelompok  
+**Kelas / Kelompok:** Kelas D / TubesPWD_D_2  
 **Institusi:** Program Studi Informatika, Fakultas Teknologi Industri, Universitas Atma Jaya Yogyakarta  
 **Versi Dokumen:** 1.0.0 (Scaffolding Rilis)  
 **Format Komunikasi:** Pengiriman Formulir Standar (`application/x-www-form-urlencoded`), Unggah Berkas Multipart (`multipart/form-data`), Respons Asinkron JSON (`application/json`)  
