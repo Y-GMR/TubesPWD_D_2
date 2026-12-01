@@ -13,7 +13,7 @@ if (!isset($base_url)) {
                         <div class="footer-contact-p">Email: PangkalanPangan@gmail.com</div>
                     </div>
                     <div class="footer-col-center">
-                        <img src="assets/images/footer_logo_sprout.svg" alt="Logo Pangkalan Pangan Footer" class="footer-center-logo" />
+                        <img src="<?php echo htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8'); ?>assets/images/footer_logo_sprout.svg" alt="Logo Pangkalan Pangan Footer" class="footer-center-logo" />
                         <div class="footer-about-us">
                             Pangkalan Pangan adalah platform digital yang menghubungkan produsen makanan dengan masyarakat yang membutuhkan, untuk mengurangi limbah pangan dan memperluas akses makanan yang layak bagi semua.
                         </div>
@@ -21,8 +21,8 @@ if (!isset($base_url)) {
                     <div class="footer-col-right">
                         <div class="footer-heading">Ambil peran</div>
                         <ul class="footer-link-list">
-                            <li><a href="register.xhtml?role=donor">Donatur pangan</a></li>
-                            <li><a href="register.xhtml?role=donor">Mitra penyaluran</a></li>
+                            <li><a href="<?php echo htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8'); ?>register.php?role=donor">Donatur pangan</a></li>
+                            <li><a href="<?php echo htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8'); ?>register.php?role=donor">Mitra penyaluran</a></li>
                         </ul>
                     </div>
                 </div>
