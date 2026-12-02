@@ -358,20 +358,20 @@
 
 .checkout-page-wrapper .alert-success {
     background-color: #ecfdf5;
-    border: 1.5px solid #2d7a5b;
+    border: none;
     color: #0d4347;
 }
 
 .checkout-page-wrapper .alert-error,
 .checkout-page-wrapper .alert-danger {
     background-color: #fff5f2;
-    border: 1.5px solid #b54128;
+    border: none;
     color: #9a3412;
 }
 
 .checkout-page-wrapper .alert-warning {
     background-color: #fff7ed;
-    border: 1.5px solid #e88635;
+    border: none;
     color: #9a3412;
 }
 
