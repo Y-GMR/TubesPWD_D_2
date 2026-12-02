@@ -303,21 +303,18 @@
 .alert-success {
     background-color: #def7ec;
     color: #03543f;
-    border: 1px solid #84e1bc;
     text-align: center;
 }
 
 .alert-error {
     background-color: #fde8e8;
     color: #9b1c1c;
-    border: 1px solid #f8b4b4;
     text-align: center;
 }
 
 .alert-warning {
     background-color: #fef3c7;
     color: #92400e;
-    border: 1px solid #fbd38d;
     text-align: center;
 }
 
